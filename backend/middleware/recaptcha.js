@@ -2,9 +2,9 @@ import axios from "axios";
 
 const verifyRecaptcha = async (req, res, next) => {
     // Skip verification if stress testing is active
-    if (process.env.STRESS_TEST_ACTIVE === "true") {
-        // Log the bypass for stress testing 
-        // Skipping reCAPTCHA verification due to stress testing mode
+    // Skip verification in development or test environments
+    if (process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test") {
+        console.log(`[reCAPTCHA] Bypassing verification - ${process.env.NODE_ENV} environment`);
         return next();
     }
 
