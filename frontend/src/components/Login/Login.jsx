@@ -71,11 +71,13 @@ const Login = () => {
   const handleOnSubmit = async (e) => {
     setLoading(true);
 
-    if (!recaptchaToken) {
+    // check reCAPTCHA only in production environment
+    if (process.env.NODE_ENV === "production" && !recaptchaToken) {
       message.error("אנא אשר שאתה לא רובוט");
       setLoading(false);
       return;
     }
+
 
     try {
       const lowerCaseEmail = email.toLowerCase();
@@ -113,16 +115,16 @@ const Login = () => {
         } else {
           setErrorMessage(error.response.data.message || "שגיאה בהתחברות");
         }
-        recaptchaRef.current.reset();
+        recaptchaRef.current?.reset();
       } else if (error.request) {
         setErrorMessage("לא ניתן להתחבר לשרת. אנא בדוק את החיבור לאינטרנט ונסה שוב");
-        recaptchaRef.current.reset();
+        recaptchaRef.current?.reset();
       } else {
         setErrorMessage("שגיאה בהתחברות");
-        recaptchaRef.current.reset();
+        recaptchaRef.current?.reset();
       }
       console.error("Error occurred:", error);
-      recaptchaRef.current.reset();
+      recaptchaRef.current?.reset();
     } finally {
       setLoading(false);
     }
@@ -258,17 +260,20 @@ const Login = () => {
                 זכור אותי
               </Checkbox>
             </Form.Item>
-            <ReCAPTCHA
-              ref={recaptchaRef}
-              sitekey={process.env.REACT_APP_RECAPTCHA_SITE_KEY}
-              onChange={handleRecaptchaChange}
-              style={{ marginBottom: "24px" }}
-            />
+            {process.env.NODE_ENV === "production" && (
+              <ReCAPTCHA
+                ref={recaptchaRef}
+                sitekey={process.env.REACT_APP_RECAPTCHA_SITE_KEY}
+                onChange={handleRecaptchaChange}
+                style={{ marginBottom: "24px" }}
+              />
+            )}
             <a className="forgot-password" onClick={() => setShowForgotPassword(true)}>
               שכחת סיסמה?
             </a>
             <Form.Item>
-              <Button type="primary" htmlType="submit" loading={loading} disabled={!recaptchaToken}>
+              <Button type="primary" htmlType="submit" loading={loading} 
+              disabled={process.env.NODE_ENV === "production" && !recaptchaToken}>
                 התחבר
               </Button>
             </Form.Item>
